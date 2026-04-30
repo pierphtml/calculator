@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muzi — Calcolatore Uscite</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;font-family:-apple-system,BlinkMacSystemFont,'Inter',system-ui,sans-serif;background:#0c0c0c;color:#efefef}
+body{padding:32px 16px 80px;display:flex;justify-content:center}
+
+.app{width:100%;max-width:560px}
+
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.logo-text{font-size:14px;font-weight:700;letter-spacing:.08em}
+.logo-text span{color:#c9aa72}
+.header .date{font-size:11px;color:#686868}
+
+h1{font-size:26px;font-weight:700;margin-bottom:18px;letter-spacing:-.01em}
+
+.card{
+  background:#141414;border:1px solid #282828;border-radius:16px;
+  padding:20px;margin-bottom:16px;
+}
+.card .label{
+  font-size:10px;font-weight:700;color:#686868;
+  text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px
+}
+
+/* Total card */
+.total-row{display:flex;align-items:baseline;gap:8px}
+.total-row .euro{font-size:20px;color:#686868}
+.total-input{
+  background:transparent;border:none;outline:none;color:#c9aa72;
+  font-family:inherit;font-size:34px;font-weight:700;
+  width:100%;padding:0;letter-spacing:-.02em
+}
+.total-input:focus{color:#e0c594}
+.total-hint{font-size:11px;color:#3a3a3a;margin-top:6px}
+
+/* Items */
+.items{display:flex;flex-direction:column;gap:6px}
+.item{
+  display:flex;align-items:center;gap:10px;padding:10px 8px;
+  border-radius:10px;transition:background .15s
+}
+.item:hover{background:#1a1a1a}
+.item.checked{opacity:.55}
+.item.checked .item-name{text-decoration:line-through}
+
+.chk{
+  appearance:none;-webkit-appearance:none;
+  width:20px;height:20px;border-radius:50%;
+  border:1.5px solid #3a3a3a;background:#0c0c0c;
+  cursor:pointer;flex-shrink:0;display:grid;place-items:center;
+  transition:all .15s
+}
+.chk:hover{border-color:#5a5a5a}
+.chk:checked{background:#c9aa72;border-color:#c9aa72}
+.chk:checked::after{
+  content:"";width:10px;height:6px;border-left:2px solid #0c0c0c;
+  border-bottom:2px solid #0c0c0c;transform:rotate(-45deg) translate(1px,-1px)
+}
+
+.item-name{
+  flex:1;background:transparent;border:none;outline:none;
+  color:#efefef;font-family:inherit;font-size:14px;padding:4px 2px;
+  border-bottom:1px solid transparent;min-width:0
+}
+.item-name:focus{border-bottom-color:#282828}
+
+.item-price{
+  background:transparent;border:1px solid #282828;border-radius:8px;
+  color:#efefef;font-family:inherit;font-size:13px;font-weight:600;
+  padding:6px 8px;width:80px;text-align:right;outline:none;
+  transition:border-color .15s
+}
+.item-price:focus{border-color:#c9aa72}
+.euro-suffix{font-size:12px;color:#686868;margin-left:-4px}
+
+.item-del{
+  background:none;border:none;color:#3a3a3a;cursor:pointer;
+  font-size:16px;padding:4px 6px;border-radius:6px;
+  transition:all .15s;flex-shrink:0
+}
+.item-del:hover{color:#f87171;background:rgba(239,68,68,.08)}
+
+.add-btn{
+  width:100%;padding:11px;margin-top:10px;
+  background:transparent;border:1px dashed #3a3a3a;border-radius:10px;
+  color:#686868;font-family:inherit;font-size:12px;font-weight:600;
+  cursor:pointer;transition:all .15s;letter-spacing:.04em
+}
+.add-btn:hover{border-color:#c9aa72;color:#c9aa72}
+
+/* Summary */
+.summary-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;font-size:13px
+}
+.summary-row + .summary-row{border-top:1px solid #1c1c1c}
+.summary-row .key{color:#686868}
+.summary-row .val{font-weight:700;font-family:'SF Mono',Menlo,monospace}
+.summary-row .val.neg{color:#f87171}
+
+.earnings{
+  background:linear-gradient(135deg,#1a1408 0%,#141414 100%);
+  border:1px solid #c9aa72;
+}
+.earnings .label{color:#c9aa72}
+.earnings-amount{
+  font-size:32px;font-weight:700;color:#c9aa72;
+  letter-spacing:-.02em;font-family:'SF Mono',Menlo,monospace
+}
+.earnings-amount.negative{color:#f87171}
+
+/* Split */
+.split-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.split-card{
+  background:#0c0c0c;border:1px solid #282828;border-radius:12px;padding:14px
+}
+.split-card .top{
+  display:flex;align-items:center;gap:8px;margin-bottom:10px
+}
+.split-name{
+  flex:1;background:transparent;border:none;outline:none;
+  color:#efefef;font-family:inherit;font-size:12px;font-weight:600;
+  padding:2px 0;border-bottom:1px solid transparent
+}
+.split-name:focus{border-bottom-color:#282828}
+.pct-input{
+  background:#141414;border:1px solid #282828;border-radius:6px;
+  color:#c9aa72;font-family:inherit;font-size:12px;font-weight:700;
+  padding:4px 6px;width:54px;text-align:right;outline:none
+}
+.pct-input:focus{border-color:#c9aa72}
+.pct-suffix{font-size:11px;color:#686868;margin-left:-2px}
+.split-amount{
+  font-size:22px;font-weight:700;color:#efefef;
+  font-family:'SF Mono',Menlo,monospace;letter-spacing:-.01em
+}
+.split-warn{
+  font-size:11px;color:#f87171;margin-top:8px;text-align:center;display:none
+}
+.split-warn.show{display:block}
+
+.actions{display:flex;gap:10px;margin-top:18px}
+.btn{
+  flex:1;padding:11px;border-radius:10px;border:1px solid #282828;
+  background:#141414;color:#efefef;font-family:inherit;font-size:12px;
+  font-weight:600;cursor:pointer;transition:all .15s;letter-spacing:.04em
+}
+.btn:hover{border-color:#c9aa72}
+.btn-danger:hover{border-color:#f87171;color:#f87171}
+
+.footer{text-align:center;font-size:10px;color:#3a3a3a;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo-text">MUZI <span>DESIGN</span></div>
+    <div class="date" id="todayDate"></div>
+  </div>
+
+  <h1>Calcolatore Uscite</h1>
+
+  <!-- Totale -->
+  <div class="card">
+    <div class="label">Prezzo Totale</div>
+    <div class="total-row">
+      <input type="text" inputmode="decimal" class="total-input" id="totalInput" value="527,09">
+      <span class="euro">€</span>
+    </div>
+    <div class="total-hint">Somma incassi ricevuti</div>
+  </div>
+
+  <!-- Uscite -->
+  <div class="card">
+    <div class="label">Uscite</div>
+    <div class="items" id="itemsList"></div>
+    <button class="add-btn" id="addBtn">+ Aggiungi voce</button>
+  </div>
+
+  <!-- Riepilogo -->
+  <div class="card">
+    <div class="label">Riepilogo</div>
+    <div class="summary-row">
+      <span class="key">Totale incassi</span>
+      <span class="val" id="sumTotal">0,00 €</span>
+    </div>
+    <div class="summary-row">
+      <span class="key">Totale uscite</span>
+      <span class="val neg" id="sumExpenses">0,00 €</span>
+    </div>
+  </div>
+
+  <!-- Guadagno -->
+  <div class="card earnings">
+    <div class="label">Guadagno</div>
+    <div class="earnings-amount" id="earnings">0,00 €</div>
+
+    <div class="split-grid">
+      <div class="split-card">
+        <div class="top">
+          <input type="text" class="split-name" id="splitName1" value="Socio 1">
+          <input type="text" inputmode="decimal" class="pct-input" id="pct1" value="50">
+          <span class="pct-suffix">%</span>
+        </div>
+        <div class="split-amount" id="splitAmount1">0,00 €</div>
+      </div>
+      <div class="split-card">
+        <div class="top">
+          <input type="text" class="split-name" id="splitName2" value="Socio 2">
+          <input type="text" inputmode="decimal" class="pct-input" id="pct2" value="50">
+          <span class="pct-suffix">%</span>
+        </div>
+        <div class="split-amount" id="splitAmount2">0,00 €</div>
+      </div>
+    </div>
+    <div class="split-warn" id="splitWarn">Le percentuali non sommano a 100%</div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="resetBtn">↺ Ripristina esempio</button>
+    <button class="btn btn-danger" id="clearBtn">✕ Svuota tutto</button>
+  </div>
+
+  <div class="footer">I dati vengono salvati automaticamente su questo dispositivo</div>
+</div>
+
+<script>
+const STORAGE_KEY = 'muzi_calc_v1';
+
+const DEFAULT_ITEMS = [
+  { name: 'soldi martina',            price: 95,  done: false },
+  { name: 'soldi jacopo',             price: 120, done: true  },
+  { name: 'soldi skate',              price: 130, done: false },
+  { name: 'costumi miei (4)',         price: 30,  done: true  },
+  { name: 'scarpe fabbri',            price: 25,  done: false },
+  { name: '4 completi (50 x 4)',      price: 200, done: false },
+  { name: 'pantaloncini palm',        price: 40,  done: false },
+  { name: '2 costume lv',             price: 60,  done: false },
+  { name: 'maglietta barca',          price: 15,  done: false },
+  { name: 'maglietta brasile',        price: 30,  done: false },
+  { name: 'scarpe mattia e completo', price: 65,  done: true  }
+];
+
+const DEFAULT_STATE = {
+  total: 527.09,
+  items: DEFAULT_ITEMS,
+  splitName1: 'Socio 1',
+  splitName2: 'Socio 2',
+  pct1: 50,
+  pct2: 50
+};
+
+let state = loadState();
+
+// ── Persistence ──────────────────────────────────────────────────────────
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return clone(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    return { ...clone(DEFAULT_STATE), ...parsed };
+  } catch {
+    return clone(DEFAULT_STATE);
+  }
+}
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+// ── Number helpers ───────────────────────────────────────────────────────
+function parseNum(str) {
+  if (typeof str === 'number') return str;
+  if (!str) return 0;
+  const cleaned = String(str).replace(/[^\d,.\-]/g, '').replace(',', '.');
+  const n = parseFloat(cleaned);
+  return isNaN(n) ? 0 : n;
+}
+function fmt(n) {
+  return n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fmtEuro(n) { return fmt(n) + ' €'; }
+
+// ── Date ─────────────────────────────────────────────────────────────────
+function setDate() {
+  const d = new Date();
+  document.getElementById('todayDate').textContent =
+    d.toLocaleDateString('it-IT', { day:'numeric', month:'long', year:'numeric' });
+}
+
+// ── Render ───────────────────────────────────────────────────────────────
+function renderItems() {
+  const list = document.getElementById('itemsList');
+  list.innerHTML = '';
+  state.items.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = 'item' + (item.done ? ' checked' : '');
+    row.innerHTML = `
+      <input type="checkbox" class="chk" ${item.done ? 'checked' : ''} data-idx="${idx}" data-act="done">
+      <input type="text" class="item-name" value="${escapeHtml(item.name)}" data-idx="${idx}" data-act="name">
+      <input type="text" inputmode="decimal" class="item-price" value="${fmt(item.price)}" data-idx="${idx}" data-act="price">
+      <span class="euro-suffix">€</span>
+      <button class="item-del" data-idx="${idx}" data-act="del" title="Rimuovi">✕</button>
+    `;
+    list.appendChild(row);
+  });
+  bindItemEvents();
+}
+
+function bindItemEvents() {
+  document.querySelectorAll('[data-act]').forEach(el => {
+    const idx = parseInt(el.dataset.idx, 10);
+    const act = el.dataset.act;
+    if (act === 'done') {
+      el.addEventListener('change', () => {
+        state.items[idx].done = el.checked;
+        saveState(); renderItems(); recompute();
+      });
+    } else if (act === 'name') {
+      el.addEventListener('input', () => {
+        state.items[idx].name = el.value;
+        saveState();
+      });
+    } else if (act === 'price') {
+      el.addEventListener('input', () => {
+        state.items[idx].price = parseNum(el.value);
+        saveState(); recompute();
+      });
+      el.addEventListener('blur', () => {
+        el.value = fmt(state.items[idx].price);
+      });
+    } else if (act === 'del') {
+      el.addEventListener('click', () => {
+        state.items.splice(idx, 1);
+        saveState(); renderItems(); recompute();
+      });
+    }
+  });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[c]);
+}
+
+// ── Recompute ────────────────────────────────────────────────────────────
+function recompute() {
+  const total = state.total;
+  const sumExp = state.items.reduce((s, it) => s + (parseNum(it.price) || 0), 0);
+  const earn = total - sumExp;
+
+  document.getElementById('sumTotal').textContent    = fmtEuro(total);
+  document.getElementById('sumExpenses').textContent = '− ' + fmtEuro(sumExp);
+
+  const earnEl = document.getElementById('earnings');
+  earnEl.textContent = fmtEuro(earn);
+  earnEl.classList.toggle('negative', earn < 0);
+
+  const p1 = parseNum(state.pct1);
+  const p2 = parseNum(state.pct2);
+  document.getElementById('splitAmount1').textContent = fmtEuro(earn * p1 / 100);
+  document.getElementById('splitAmount2').textContent = fmtEuro(earn * p2 / 100);
+
+  const warn = document.getElementById('splitWarn');
+  warn.classList.toggle('show', Math.abs(p1 + p2 - 100) > 0.01);
+}
+
+// ── Total input ──────────────────────────────────────────────────────────
+const totalInput = document.getElementById('totalInput');
+totalInput.value = fmt(state.total);
+totalInput.addEventListener('input', () => {
+  state.total = parseNum(totalInput.value);
+  saveState(); recompute();
+});
+totalInput.addEventListener('blur', () => {
+  totalInput.value = fmt(state.total);
+});
+totalInput.addEventListener('focus', () => {
+  totalInput.select();
+});
+
+// ── Split inputs ─────────────────────────────────────────────────────────
+function bindSplit(id, key, isPct) {
+  const el = document.getElementById(id);
+  if (key === 'pct1' || key === 'pct2') el.value = state[key];
+  else el.value = state[key];
+  el.addEventListener('input', () => {
+    state[key] = isPct ? parseNum(el.value) : el.value;
+    saveState(); recompute();
+  });
+  if (isPct) {
+    el.addEventListener('blur', () => { el.value = state[key]; });
+  }
+}
+bindSplit('splitName1', 'splitName1', false);
+bindSplit('splitName2', 'splitName2', false);
+bindSplit('pct1', 'pct1', true);
+bindSplit('pct2', 'pct2', true);
+
+// Auto-balance: when one pct changes, the other can be auto-completed via Alt+click
+document.getElementById('pct1').addEventListener('input', () => {
+  // No auto-balance to keep it simple — warning shows mismatch
+});
+
+// ── Buttons ──────────────────────────────────────────────────────────────
+document.getElementById('addBtn').addEventListener('click', () => {
+  state.items.push({ name: 'nuova voce', price: 0, done: false });
+  saveState(); renderItems(); recompute();
+  // focus the new name input
+  const inputs = document.querySelectorAll('.item-name');
+  const last = inputs[inputs.length - 1];
+  if (last) { last.focus(); last.select(); }
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (!confirm('Ripristinare i valori di esempio? Le modifiche andranno perse.')) return;
+  state = clone(DEFAULT_STATE);
+  saveState();
+  totalInput.value = fmt(state.total);
+  document.getElementById('splitName1').value = state.splitName1;
+  document.getElementById('splitName2').value = state.splitName2;
+  document.getElementById('pct1').value = state.pct1;
+  document.getElementById('pct2').value = state.pct2;
+  renderItems(); recompute();
+});
+
+document.getElementById('clearBtn').addEventListener('click', () => {
+  if (!confirm('Svuotare la lista delle uscite?')) return;
+  state.items = [];
+  saveState(); renderItems(); recompute();
+});
+
+// ── Init ─────────────────────────────────────────────────────────────────
+setDate();
+renderItems();
+recompute();
+</script>
+</body>
+</html>
